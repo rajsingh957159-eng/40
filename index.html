@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Saithar Jarvis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+margin:0;
+background:black;
+color:#00f7ff;
+font-family:Orbitron,Arial;
+text-align:center;
+overflow:hidden;
+}
+
+/* CENTER CORE */
+.core{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:180px;
+height:180px;
+border-radius:50%;
+box-shadow:0 0 40px #00f7ff;
+border:4px solid #00f7ff;
+animation:pulse 2s infinite;
+}
+
+/* OUTER RING */
+.ring{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:260px;
+height:260px;
+border-radius:50%;
+border:2px solid #00f7ff;
+animation:rotate 8s linear infinite;
+}
+
+/* SECOND RING */
+.ring2{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:320px;
+height:320px;
+border-radius:50%;
+border:1px dashed #00f7ff;
+animation:rotateReverse 10s linear infinite;
+}
+
+@keyframes rotate{
+from{transform:translate(-50%,-50%) rotate(0deg);}
+to{transform:translate(-50%,-50%) rotate(360deg);}
+}
+
+@keyframes rotateReverse{
+from{transform:translate(-50%,-50%) rotate(360deg);}
+to{transform:translate(-50%,-50%) rotate(0deg);}
+}
+
+@keyframes pulse{
+0%{box-shadow:0 0 20px #00f7ff;}
+50%{box-shadow:0 0 80px #00f7ff;}
+100%{box-shadow:0 0 20px #00f7ff;}
+}
+
+button{
+position:absolute;
+bottom:40px;
+left:50%;
+transform:translateX(-50%);
+padding:15px 40px;
+font-size:20px;
+background:#00f7ff;
+color:black;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+#text{
+position:absolute;
+top:20px;
+width:100%;
+font-size:20px;
+}
+</style>
+</head>
+<body>
+
+<div id="text">System Ready...</div>
+
+<div class="ring"></div>
+<div class="ring2"></div>
+<div class="core" id="core"></div>
+
+<button onclick="start()">Speak</button>
+
+<script>
+
+function speak(t){
+let s=new SpeechSynthesisUtterance(t);
+speechSynthesis.speak(s);
+}
+
+/* LISTEN */
+function start(){
+document.getElementById("text").innerHTML="Listening...";
+document.getElementById("core").style.animation="pulse 0.5s infinite";
+
+let rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+rec.lang="en-US";
+
+rec.onresult=e=>{
+let cmd=e.results[0][0].transcript.toLowerCase();
+document.getElementById("text").innerHTML=cmd;
+run(cmd);
+}
+
+rec.onend=()=>{
+document.getElementById("core").style.animation="pulse 2s infinite";
+}
+
+rec.start();
+}
+
+/* COMMAND SYSTEM */
+function run(cmd){
+
+if(!cmd.includes("saithar")){
+speak("Say Saithar first");
+return;
+}
+
+/* TIME */
+if(cmd.includes("time")){
+speak("Current time is "+new Date().toLocaleTimeString());
+return;
+}
+
+/* CALCULATOR */
+let m=cmd.match(/(\d+)\s*(plus|\+|minus|\-|x|\*|divide|\/)\s*(\d+)/);
+if(m){
+let a=+m[1],b=+m[3],r;
+if(m[2]=="plus"||m[2]=="+") r=a+b;
+else if(m[2]=="minus"||m[2]=="-") r=a-b;
+else if(m[2]=="x"||m[2]=="*") r=a*b;
+else r=a/b;
+speak("Answer is "+r);
+return;
+}
+
+/* OPEN SITES */
+if(cmd.includes("open youtube")){
+window.open("https://youtube.com");
+speak("Opening YouTube");
+return;
+}
+
+if(cmd.includes("open google")){
+window.open("https://google.com");
+speak("Opening Google");
+return;
+}
+
+/* GREETING */
+if(cmd.includes("hello")){
+speak("Hello boss");
+return;
+}
+
+/* UNKNOWN */
+speak("Command not recognized");
+}
+
+</script>
+</body>
+</html>
